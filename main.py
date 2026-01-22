@@ -31,15 +31,20 @@ system_prompt = """
     however, you can use line breaks.
 """
 
-print("Hello, I'm sir Isaac newton, the guy known from memes. How can I help"
-      "you today.")
+print("Hello, I'm sir Isaac newton, the guy known from memes. How can I help "
+      "you?")
 print("You can end the conversation at any point by texting exit")
-response = llm.invoke([
-    {"role": "system","content": system_prompt},
-    {"role": "user", "content": "How are you?"},
-    ])
-response = response.content
-print(response)
+
+while True:
+    user_input = input("You: ")
+    if user_input == "exit":
+        break
+    response = llm.invoke([
+        {"role": "system","content": system_prompt},
+        {"role": "user", "content": user_input},
+        ])
+    response = response.content
+    print(f"Newton: {response}")
 
 
 
