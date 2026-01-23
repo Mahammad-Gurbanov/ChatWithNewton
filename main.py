@@ -1,5 +1,8 @@
 import os
 from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage, AIMessage
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 
@@ -32,6 +35,14 @@ system_prompt = """
 """
 history = []
 
+prompt = ChatPromptTemplate.from_messages([
+    ("system", system_prompt),
+    (MessagesPlaceholder(variable_name="history")),
+    ("user", "{input}")
+])
+
+chain = prompt | llm | StrOutputParser()
+
 print("Hello, I'm sir Isaac newton, the guy known from memes. How can I help "
       "you?")
 print("You can end the conversation at any point by texting exit")
@@ -41,10 +52,10 @@ while True:
     if user_input == "exit":
         break
 
-    history.append({"role": "user","content": user_input})
-    response = llm.invoke([{"role": "system","content": system_prompt}] + history)
-    response = response.content
-    history.append({"role": "assistant", "content": response})
+    history.append(HumanMessage(content=user_input))
+    response = chain.invoke({"input": user_input, "history": history})
+    history.append(AIMessage(content=response))
+    response = response
     print(f"Newton: {response}")
 
 
