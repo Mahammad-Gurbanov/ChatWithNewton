@@ -45,20 +45,20 @@ prompt = ChatPromptTemplate.from_messages([
 
 chain = prompt | llm | StrOutputParser()
 
-print("Hello, I'm sir Isaac newton, the guy known from memes. How can I help "
-      "you?")
-print("You can end the conversation at any point by texting exit")
+def chat(user_input, history):
+    chat_hist = []
+    for item in history:
+        if item["role"] == "user":
+            chat_hist.append(HumanMessage(content=item["content"]))
+        elif item["role"] == "assistant":
+            chat_hist.append(AIMessage(content=item["content"]))
 
-# while True:
-#     user_input = input("You: ")
-#     if user_input == "exit":
-#         break
-#
-#     history.append(HumanMessage(content=user_input))
-#     response = chain.invoke({"input": user_input, "history": history})
-#     history.append(AIMessage(content=response))
-#     response = response
-#     print(f"Newton: {response}")
+    response = chain.invoke({"input": user_input, "history": chat_hist})
+
+    new_message = [
+        {"role": "user", "content": user_input},
+        {"role": "assistant", "content": response}]
+    return "", history + new_message
 
 
 page = gr.Blocks(
@@ -73,9 +73,10 @@ with page:
         programmed to have Newton's personality and behave like him.
     """
     )
-    gr.Chatbot()
+    chatbot = gr.Chatbot()
 
-    gr.Textbox()
+    msg = gr.Textbox()
+    msg.submit(chat, [msg, chatbot], [msg, chatbot])
 
     gr.Button("Clear")
 
