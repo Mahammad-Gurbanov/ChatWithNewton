@@ -1,5 +1,7 @@
 import os
+import gradio as gr
 from dotenv import load_dotenv
+from gradio.themes.builder_app import themes
 from langchain_core.messages import HumanMessage, AIMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
@@ -47,18 +49,36 @@ print("Hello, I'm sir Isaac newton, the guy known from memes. How can I help "
       "you?")
 print("You can end the conversation at any point by texting exit")
 
-while True:
-    user_input = input("You: ")
-    if user_input == "exit":
-        break
+# while True:
+#     user_input = input("You: ")
+#     if user_input == "exit":
+#         break
+#
+#     history.append(HumanMessage(content=user_input))
+#     response = chain.invoke({"input": user_input, "history": history})
+#     history.append(AIMessage(content=response))
+#     response = response
+#     print(f"Newton: {response}")
 
-    history.append(HumanMessage(content=user_input))
-    response = chain.invoke({"input": user_input, "history": history})
-    history.append(AIMessage(content=response))
-    response = response
-    print(f"Newton: {response}")
 
+page = gr.Blocks(
+    title="Chat with Newton",
+)
 
+with page:
+    gr.Markdown(
+    """
+        # Chat with Newton
+        This is an interactive website that allows you to speak with an ai, that was
+        programmed to have Newton's personality and behave like him.
+    """
+    )
+    gr.Chatbot()
 
+    gr.Textbox()
+
+    gr.Button("Clear")
+
+page.launch(theme=gr.themes.Soft())
 
 
