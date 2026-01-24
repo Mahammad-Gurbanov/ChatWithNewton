@@ -1,7 +1,6 @@
 import os
 import gradio as gr
 from dotenv import load_dotenv
-from gradio.themes.builder_app import themes
 from langchain_core.messages import HumanMessage, AIMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
@@ -73,12 +72,14 @@ with page:
         programmed to have Newton's personality and behave like him.
     """
     )
-    chatbot = gr.Chatbot()
+    chatbot = gr.Chatbot(label="Sir Isaac Newton",
+                         avatar_images=(None, "assets/Newton.jpg"))
 
-    msg = gr.Textbox()
+    msg = gr.Textbox(label="You", placeholder="Enter a message")
     msg.submit(chat, [msg, chatbot], [msg, chatbot])
 
-    gr.Button("Clear")
+    gr.ClearButton(chatbot, value="Clear Chat")
+
 
 page.launch(theme=gr.themes.Soft())
 
